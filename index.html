@@ -78,16 +78,20 @@ html:not(.obs) .note,html:not(.obs) .status{min-width:0;overflow-wrap:anywhere}
  html:not(.obs) header nav{justify-content:flex-start}
  html:not(.obs) .preview-wrap{padding:8px}
 }
+
+.panel-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;min-width:0}
+.panel-heading h2{margin:0;flex:0 0 auto}
+.panel-heading>.note,.panel-heading>.actions{margin-left:auto;min-width:0;max-width:100%;text-align:right}
+.panel-heading>.actions{justify-content:flex-end}
+#status:empty{display:none}
 </style>
 </head>
 <body>
 <header><h1>配信帯作成</h1><nav class="actions" aria-label="関連ツール"><a href="./bgm/">BGM管理</a><a href="../">YANAGI Backgammon</a></nav></header>
 <main>
-<section class="panel preview-panel"><h2>プレビュー</h2>
-<div class="preview-wrap"><div class="preview-window" id="preview">
-<div id="banner"><div class="gold-rail top"></div><div class="gold-rail bottom"></div><div class="side-accent left"></div><div class="side-accent right"></div><div class="center-plate"></div><div id="text"></div></div>
-</div></div>
-<div class="actions"><span class="output-dim">1920 × 100 px</span><button id="next" type="button">次のテキスト</button></div>
+<section class="panel"><div class="panel-heading"><h2>OBS用URL</h2><p class="note">OBSのブラウザソースにURLを設定し、幅1920・高さ100を指定してください。</p></div>
+<div class="url-line"><button class="primary" id="copy" type="button">URLコピー</button><button id="open" type="button">表示確認</button><input id="url" readonly aria-label="OBS用URL"></div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
 </section>
 <section class="panel">
 <h2>設定</h2>
@@ -100,10 +104,10 @@ html:not(.obs) .note,html:not(.obs) .status{min-width:0;overflow-wrap:anywhere}
 <div class="actions"><button id="import" type="button">JSON取込</button><button id="export" type="button">JSON出力</button><button id="reset" type="button">初期設定に戻す</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 <p class="note">設定はこのブラウザに自動保存されます。</p>
 </section>
-<section class="panel"><h2>OBS用URL</h2>
-<div class="url-line"><button class="primary" id="copy" type="button">URLコピー</button><button id="open" type="button">表示確認</button><input id="url" readonly aria-label="OBS用URL"></div>
-<p class="note">OBSのブラウザソースにURLを設定し、幅1920・高さ100を指定してください。設定を変更した場合は新しいURLに差し替えてください。URLに設定内容が含まれるため、別の端末でも同じ帯を表示できます。</p>
-<p class="status" id="status" role="status" aria-live="polite"></p>
+<section class="panel preview-panel"><div class="panel-heading"><h2>プレビュー</h2><div class="actions"><span class="output-dim">1920 × 100 px</span><button id="next" type="button">次のテキスト</button></div></div>
+<div class="preview-wrap"><div class="preview-window" id="preview">
+<div id="banner"><div class="gold-rail top"></div><div class="gold-rail bottom"></div><div class="side-accent left"></div><div class="side-accent right"></div><div class="center-plate"></div><div id="text"></div></div>
+</div></div>
 </section>
 </main>
 <script>

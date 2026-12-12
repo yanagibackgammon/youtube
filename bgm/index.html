@@ -1,0 +1,61 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4d966b">
+<title>BGM管理</title>
+<script>if(new URLSearchParams(location.search).get('obs')==='1')document.documentElement.classList.add('obs');</script>
+<style>
+:root{font-family:"Noto Sans JP","Yu Gothic",Meiryo,Arial,sans-serif;color:#222;background:#fff;--line:#d8d8d8;--dark:#16434f}
+*{box-sizing:border-box}body{margin:0}header{min-height:56px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 24px;gap:12px}h1{font-size:20px;margin:0}a{color:var(--dark)}header a{font-size:13px;text-decoration:none}main{max-width:960px;margin:auto;padding:24px;display:grid;gap:16px}.panel{border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:12px}h2{font-size:16px;margin:0}.track{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.track:last-child{border-bottom:0}.filename{flex:1;min-width:140px;overflow-wrap:anywhere;font-size:14px}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,input{font:inherit}button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 12px;cursor:pointer;color:#222}button.primary{background:var(--dark);border-color:var(--dark);color:#fff}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #4d966b;outline-offset:2px}audio{width:100%}.note,.status{font-size:13px;color:#666;line-height:1.6;margin:0}.url{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;color:#222}.selected{font-weight:600}.options{display:flex;flex-wrap:wrap;align-items:center;gap:16px;font-size:14px}.options label{display:flex;align-items:center;gap:8px}.obs, .obs body{background:transparent!important;margin:0;padding:0;overflow:hidden}.obs header,.obs main{display:none}.obs #obs-audio{display:none}
+@media(max-width:700px){header{padding:12px 16px}main{padding:16px}.panel{padding:12px}}
+</style></head><body>
+<header><h1>BGM管理</h1><a href="../">配信帯作成</a></header>
+<main>
+<section class="panel"><h2>保管BGM</h2>
+<p class="note">音声ファイルは <a href="https://github.com/yanagibackgammon/youtube/tree/main/bgm">GitHubのbgmフォルダ</a> に追加してください。公開後に一覧へ自動反映されます。配信・公開が許可されている音源をご使用ください。</p>
+<div id="tracks">
+{% assign audio_extensions = ".mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.flac,.webm" | split: "," %}
+{% assign sorted_files = site.static_files | sort: "path" %}
+{% for file in sorted_files %}
+{% assign prefix = file.path | slice: 0, 5 %}
+{% assign ext = file.extname | downcase %}
+{% if prefix == "/bgm/" and audio_extensions contains ext %}
+<div class="track" data-file="{{ file.path | remove_first: '/bgm/' | escape }}"><span class="filename">{{ file.path | remove_first: '/bgm/' | escape }}</span><div class="actions"><button type="button" data-action="select">選択</button><button type="button" data-action="copy">音源URLコピー</button></div></div>
+{% endif %}
+{% endfor %}
+</div><p id="empty" class="note" hidden>BGMがまだ登録されていません。</p></section>
+<section class="panel"><h2>再生・OBS用URL</h2>
+<div id="selected" class="selected">BGMを選択してください</div>
+<audio id="preview" controls preload="none"></audio>
+<div class="options"><label><input type="checkbox" id="loop" checked>ループ再生</label><label>音量 <input type="range" id="volume" min="0" max="100" value="50"><span id="volume-label">50%</span></label></div>
+<input class="url" id="url" readonly aria-label="OBS用URL">
+<div class="actions"><button class="primary" id="copy" disabled>OBS用URLコピー</button></div>
+<p class="note">OBSのブラウザソースにURLを貼り付けてください。ブラウザソースの「OBSで音声を制御する」を有効にすると、音声ミキサーで調整できます。帯のブラウザソースとは別に追加してください。</p>
+<p class="status" id="status" role="status" aria-live="polite"></p></section>
+</main><audio id="obs-audio" preload="auto"></audio>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),allowed=/\.(mp3|wav|ogg|oga|opus|m4a|aac|flac|webm)$/i;
+const base=new URL("./",location.href);base.search="";base.hash="";
+function trackURL(name){if(typeof name!=="string"||!allowed.test(name)||name.split("/").some(p=>!p||p==="."||p===".."||p.includes("\\")||p.includes("\u0000")))return null;return new URL(name.split("/").map(encodeURIComponent).join("/"),base).href}
+const clamp=v=>Math.min(100,Math.max(0,Number.isFinite(v)?v:50));
+if(params.get("obs")==="1"){
+ const audio=$("obs-audio"),src=trackURL(params.get("track"));if(!src)return;
+ audio.src=src;audio.loop=params.get("loop")!=="0";audio.volume=clamp(params.has("volume")?Number(params.get("volume")):50)/100;audio.autoplay=true;
+ const play=()=>audio.play().catch(()=>{});play();window.addEventListener("pointerdown",play);return;
+}
+let selected="";const rows=[...document.querySelectorAll(".track[data-file]")].filter(r=>trackURL(r.dataset.file));
+$("empty").hidden=rows.length>0;
+function update(){const v=clamp(Number($("volume").value));$("volume-label").textContent=v+"%";$("preview").volume=v/100;$("preview").loop=$("loop").checked;
+ if(!selected){$("url").value="";$("copy").disabled=true;return}
+ const u=new URL(base);u.searchParams.set("obs","1");u.searchParams.set("track",selected);u.searchParams.set("loop",$("loop").checked?"1":"0");u.searchParams.set("volume",String(v));$("url").value=u.href;$("copy").disabled=false;
+}
+function select(name){const src=trackURL(name);if(!src)return;selected=name;$("selected").textContent=name;$("preview").src=src;update()}
+async function copy(value){try{await navigator.clipboard.writeText(value);$("status").textContent="URLをコピーしました。"}catch{$("status").textContent=value;}}
+rows.forEach(row=>{const name=row.dataset.file;row.querySelector('[data-action="select"]').addEventListener("click",()=>select(name));row.querySelector('[data-action="copy"]').addEventListener("click",()=>copy(trackURL(name)));});
+$("loop").addEventListener("change",update);$("volume").addEventListener("input",update);$("copy").addEventListener("click",()=>copy($("url").value));update();
+})();
+</script></body></html>

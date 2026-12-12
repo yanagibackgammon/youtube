@@ -49,6 +49,35 @@ linear-gradient(108deg,transparent 0 60%,rgba(53,41,4,.18) 60.2% 77%,transparent
 #text{position:relative;z-index:2;display:inline-block;max-width:100%;color:#fff;text-align:center;letter-spacing:.025em;-webkit-text-stroke:0; text-shadow:0 2px 4px rgba(0,0,0,.55),0 4px 8px rgba(0,0,0,.28);opacity:1;transform:translateY(0) scale(1);transform-origin:center center;transition:opacity 1.2s ease-in-out,transform 1.2s ease-in-out}
 #text::after{content:"";position:absolute;left:50%;bottom:-11px;width:min(820px,86%);height:2px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(var(--accent-rgb),.70),rgba(var(--accent-rgb-2),.92),rgba(var(--accent-rgb),.70),transparent);opacity:.78;filter:blur(.12px);box-shadow:0 0 10px rgba(var(--accent-rgb),.28)}
 #text.is-changing{opacity:0;transform:translateY(5px) scale(.985)}
+
+/* Keep the editor within its viewport; the OBS canvas remains 1920 x 100. */
+html:not(.obs) body{width:100%;max-width:100%;overflow-x:hidden}
+html:not(.obs) header{flex-wrap:wrap}
+html:not(.obs) header h1,html:not(.obs) header nav{min-width:0;max-width:100%}
+html:not(.obs) header nav{justify-content:flex-end}
+html:not(.obs) header a{overflow-wrap:anywhere}
+html:not(.obs) main{width:100%;grid-template-columns:minmax(0,1fr)}
+html:not(.obs) .panel,html:not(.obs) .field{min-width:0;grid-template-columns:minmax(0,1fr)}
+html:not(.obs) .fields{min-width:0;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
+html:not(.obs) .text-list{min-width:0;grid-template-columns:minmax(0,1fr)}
+html:not(.obs) .preview-wrap,html:not(.obs) .preview-window{min-width:0;max-width:100%}
+html:not(.obs) .preview-window #banner{position:absolute;top:0;left:0}
+html:not(.obs) .actions,html:not(.obs) .url-line,html:not(.obs) .text-row,html:not(.obs) .color-line{min-width:0;max-width:100%}
+html:not(.obs) .url-line input{flex:1 1 0;min-width:0;max-width:100%}
+html:not(.obs) .color-line input[type=color]{flex:0 0 42px;min-width:0}
+html:not(.obs) .color-line input[type=text]{flex:1 1 0;min-width:0}
+html:not(.obs) .text-row textarea{flex:1 1 0;min-width:0;max-width:100%}
+html:not(.obs) button{max-width:100%;overflow-wrap:anywhere}
+html:not(.obs) .note,html:not(.obs) .status{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){
+ html:not(.obs) .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:not(.obs) .url-line input{flex:1 1 100%}
+}
+@media(max-width:420px){
+ html:not(.obs) .fields{grid-template-columns:minmax(0,1fr)}
+ html:not(.obs) header nav{justify-content:flex-start}
+ html:not(.obs) .preview-wrap{padding:8px}
+}
 </style>
 </head>
 <body>
